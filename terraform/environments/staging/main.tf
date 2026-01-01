@@ -59,7 +59,7 @@ module "vpc" {
 
   cluster_name       = local.cluster_name
   vpc_cidr           = var.vpc_cidr
-  single_nat_gateway = false  # HA for staging
+  single_nat_gateway = false # HA for staging
   enable_flow_logs   = true
 
   tags = local.common_tags

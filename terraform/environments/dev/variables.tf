@@ -27,7 +27,7 @@ variable "cluster_version" {
 variable "public_access_cidrs" {
   description = "CIDR blocks allowed to access EKS API endpoint"
   type        = list(string)
-  default     = ["0.0.0.0/0"]  # Restrict in production
+  default     = ["0.0.0.0/0"] # Restrict in production
 }
 
 variable "namespace" {

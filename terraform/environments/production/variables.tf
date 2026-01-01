@@ -27,13 +27,13 @@ variable "cluster_version" {
 variable "endpoint_public_access" {
   description = "Enable public access to EKS API endpoint"
   type        = bool
-  default     = false  # Disable for production
+  default     = false # Disable for production
 }
 
 variable "public_access_cidrs" {
   description = "CIDR blocks allowed to access EKS API endpoint"
   type        = list(string)
-  default     = []  # No public access in production
+  default     = [] # No public access in production
 }
 
 variable "namespace" {

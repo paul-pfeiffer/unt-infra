@@ -61,7 +61,7 @@ Based on plan.md structure:
 - [x] T019 [P] Create dev environment variables in terraform/environments/dev/variables.tf
 - [x] T020 [P] Create dev environment outputs in terraform/environments/dev/outputs.tf
 - [x] T021 [P] Create dev environment tfvars in terraform/environments/dev/terraform.tfvars
-- [ ] T022 Run terraform init and validate in terraform/environments/dev/
+- [x] T022 Run terraform init and validate in terraform/environments/dev/
 - [ ] T023 Run terraform plan for dev environment and review output
 - [ ] T024 Apply Terraform to provision dev EKS cluster
 

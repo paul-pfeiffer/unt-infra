@@ -83,7 +83,7 @@ module "eks" {
 
   # Smaller node group for dev
   node_instance_types = ["t3.medium"]
-  capacity_type       = "SPOT"  # Use Spot for cost savings in dev
+  capacity_type       = "SPOT" # Use Spot for cost savings in dev
   node_desired_size   = 2
   node_min_size       = 1
   node_max_size       = 4
@@ -118,10 +118,10 @@ module "secrets" {
   external_secrets_role_arn = module.iam.external_secrets_role_arn
 
   # Default dev values - override in terraform.tfvars for real secrets
-  jwt_secret           = var.jwt_secret
-  database_host        = var.database_host
-  database_username    = var.database_username
-  database_password    = var.database_password
+  jwt_secret        = var.jwt_secret
+  database_host     = var.database_host
+  database_username = var.database_username
+  database_password = var.database_password
 
   tags = local.common_tags
 
