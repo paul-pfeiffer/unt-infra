@@ -1,0 +1,60 @@
+# Base Dockerfile for backend services
+# Build: docker build -f docker/Dockerfile.backend --build-arg SERVICE_NAME=api-gateway -t api-gateway:latest .
+
+# Build stage
+FROM golang:1.21-alpine AS builder
+
+ARG SERVICE_NAME
+ENV SERVICE_NAME=${SERVICE_NAME}
+
+WORKDIR /app
+
+# Install dependencies
+RUN apk add --no-cache git ca-certificates tzdata
+
+# Copy go mod files
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy source
+COPY . .
+
+# Build binary
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    -ldflags="-w -s" \
+    -o /app/service \
+    ./cmd/${SERVICE_NAME}
+
+# Runtime stage
+FROM alpine:3.19
+
+ARG SERVICE_NAME
+ENV SERVICE_NAME=${SERVICE_NAME}
+
+# Install runtime dependencies
+RUN apk add --no-cache ca-certificates tzdata curl
+
+# Create non-root user
+RUN addgroup -g 1000 appgroup && \
+    adduser -u 1000 -G appgroup -s /bin/sh -D appuser
+
+WORKDIR /app
+
+# Copy binary from builder
+COPY --from=builder /app/service /app/service
+
+# Set ownership
+RUN chown -R appuser:appgroup /app
+
+# Switch to non-root user
+USER appuser
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:${PORT:-8080}/health/live || exit 1
+
+# Expose ports
+EXPOSE 8080 9090
+
+# Run the service
+ENTRYPOINT ["/app/service"]

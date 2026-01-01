@@ -1,0 +1,29 @@
+# unt-infra Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-01-01
+
+## Active Technologies
+
+- Terraform 1.5+, Kubernetes YAML (Kustomize), HCL + AWS EKS, Kustomize, External Secrets Operator, AWS ALB Controller (001-kubernetes)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+# Add commands for Terraform 1.5+, Kubernetes YAML (Kustomize), HCL
+
+## Code Style
+
+Terraform 1.5+, Kubernetes YAML (Kustomize), HCL: Follow standard conventions
+
+## Recent Changes
+
+- 001-kubernetes: Added Terraform 1.5+, Kubernetes YAML (Kustomize), HCL + AWS EKS, Kustomize, External Secrets Operator, AWS ALB Controller
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->

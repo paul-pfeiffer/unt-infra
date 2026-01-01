@@ -1,0 +1,22 @@
+# Base Kustomization
+# Includes all shared resources for the UNT platform
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: default
+
+resources:
+  - namespace.yaml
+  # Network policies
+  - network-policies
+  # Services
+  - services/api-gateway
+  - services/auth-service
+  - services/user-service
+  - services/notification-service
+  - services/worker-service
+
+# Common labels applied to all resources
+commonLabels:
+  app.kubernetes.io/part-of: unt-platform
+  app.kubernetes.io/managed-by: kustomize

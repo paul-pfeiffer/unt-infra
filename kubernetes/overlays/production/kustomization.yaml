@@ -1,0 +1,51 @@
+# Production Environment Overlay
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: production
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Namespace
+      name: default
+    patch: |
+      - op: replace
+        path: /metadata/name
+        value: production
+      - op: add
+        path: /metadata/labels/environment
+        value: production
+
+configMapGenerator:
+  - name: environment-config
+    literals:
+      - ENVIRONMENT=production
+      - LOG_LEVEL=warn
+
+images:
+  - name: api-gateway
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/api-gateway
+    # Tag will be set by CI/CD with specific version
+    newTag: v1.0.0
+  - name: auth-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/auth-service
+    newTag: v1.0.0
+  - name: user-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/user-service
+    newTag: v1.0.0
+  - name: notification-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/notification-service
+    newTag: v1.0.0
+  - name: worker-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/worker-service
+    newTag: v1.0.0
+
+patchesStrategicMerge:
+  - patches/replicas-patch.yaml
+  - patches/resources-patch.yaml
+
+commonLabels:
+  environment: production

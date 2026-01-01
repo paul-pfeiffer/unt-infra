@@ -1,0 +1,21 @@
+# Dev Ingress Patch
+# Sets dev-specific domain and certificate
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-gateway-ingress
+  annotations:
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:123456789012:certificate/dev-certificate-id
+    alb.ingress.kubernetes.io/tags: Environment=dev,Project=unt-platform
+spec:
+  rules:
+    - host: api.dev.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  name: http

@@ -1,0 +1,13 @@
+# Worker Service PodDisruptionBudget
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: worker-service
+  labels:
+    app.kubernetes.io/name: worker-service
+    app.kubernetes.io/part-of: unt-platform
+spec:
+  minAvailable: 50%
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker-service

@@ -1,0 +1,8 @@
+# Namespace for UNT Platform services
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: default  # Will be overridden by overlay
+  labels:
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize

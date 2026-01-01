@@ -1,0 +1,143 @@
+# Kubernetes NetworkPolicy Contracts
+# These schemas restrict pod-to-pod communication
+# Generated from: 001-kubernetes specification
+# FR-006: Network policies MUST restrict pod-to-pod communication
+
+---
+# Default Deny All - Applied per namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+spec:
+  podSelector: {}  # Applies to all pods in namespace
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+# Allow DNS - Required for service discovery
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+spec:
+  podSelector: {}  # Applies to all pods
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+# API Gateway - Accepts external traffic, calls internal services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-gateway-policy
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: unt-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api-gateway
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow from ALB (ingress controller)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # Allow to internal services
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: unt-platform
+      ports:
+        - protocol: TCP
+          port: 8080
+        - protocol: TCP
+          port: 8081
+        - protocol: TCP
+          port: 8082
+        - protocol: TCP
+          port: 8083
+
+---
+# Internal Service Template - Only accepts traffic from api-gateway
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ${SERVICE_NAME}-policy
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/part-of: unt-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: ${SERVICE_NAME}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow from api-gateway only
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: api-gateway
+      ports:
+        - protocol: TCP
+          port: ${CONTAINER_PORT}
+    # Allow Prometheus scraping
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: ${METRICS_PORT}
+  egress:
+    # Allow to database (external)
+    - to:
+        - ipBlock:
+            cidr: ${DATABASE_CIDR}
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Allow to other internal services if needed
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: unt-platform

@@ -1,0 +1,54 @@
+# Notification Service Network Policy
+# Accepts traffic from api-gateway, allows egress to external email/push services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: notification-service-policy
+  labels:
+    app.kubernetes.io/name: notification-service
+    app.kubernetes.io/part-of: unt-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: notification-service
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow from api-gateway
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: api-gateway
+      ports:
+        - protocol: TCP
+          port: 8083
+    # Allow from worker-service (for async notifications)
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: worker-service
+      ports:
+        - protocol: TCP
+          port: 8083
+    # Allow Prometheus scraping
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
+  egress:
+    # Allow SMTP (SES)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 587
+        - protocol: TCP
+          port: 443

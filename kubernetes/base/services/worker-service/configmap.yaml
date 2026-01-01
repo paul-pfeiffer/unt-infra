@@ -1,0 +1,14 @@
+# Worker Service ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: worker-service-config
+  labels:
+    app.kubernetes.io/name: worker-service
+    app.kubernetes.io/part-of: unt-platform
+data:
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  ENABLE_METRICS: "true"
+  WORKER_CONCURRENCY: "10"
+  QUEUE_POLL_INTERVAL_MS: "1000"

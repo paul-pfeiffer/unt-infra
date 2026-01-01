@@ -1,0 +1,57 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars.json
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl
+*.tfplan
+
+# Sensitive files
+*.pem
+*.key
+*.crt
+*.env
+*.env.*
+!*.env.example
+secrets/
+**/secrets/
+kubeconfig*
+.kube/
+
+# Kubernetes
+*.secret.yaml
+**/secret*.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+dist/
+build/
+node_modules/
+
+# Local development
+docker-compose.override.yml
+.envrc
+
+# Specify artifacts (keep in .specify/)
+specs/*/tasks.md.bak

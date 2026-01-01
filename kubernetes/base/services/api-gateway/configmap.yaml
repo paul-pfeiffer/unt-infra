@@ -1,0 +1,20 @@
+# API Gateway ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+data:
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  ENABLE_METRICS: "true"
+  ENABLE_TRACING: "true"
+  REQUEST_TIMEOUT_MS: "30000"
+  MAX_CONNECTIONS: "1000"
+  # Service discovery URLs (cluster-internal)
+  AUTH_SERVICE_URL: "http://auth-service.default.svc.cluster.local"
+  USER_SERVICE_URL: "http://user-service.default.svc.cluster.local"
+  NOTIFICATION_SERVICE_URL: "http://notification-service.default.svc.cluster.local"

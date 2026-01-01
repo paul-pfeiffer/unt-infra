@@ -1,0 +1,55 @@
+# Dev Environment Overlay
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: dev
+
+resources:
+  - ../../base
+
+# Create the dev namespace
+patches:
+  - target:
+      kind: Namespace
+      name: default
+    patch: |
+      - op: replace
+        path: /metadata/name
+        value: dev
+      - op: add
+        path: /metadata/labels/environment
+        value: dev
+
+# Environment-specific configurations
+configMapGenerator:
+  - name: environment-config
+    literals:
+      - ENVIRONMENT=dev
+      - LOG_LEVEL=debug
+
+# Image tags for dev (placeholder - updated by CI/CD)
+images:
+  - name: api-gateway
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/api-gateway
+    newTag: dev-latest
+  - name: auth-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/auth-service
+    newTag: dev-latest
+  - name: user-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/user-service
+    newTag: dev-latest
+  - name: notification-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/notification-service
+    newTag: dev-latest
+  - name: worker-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/worker-service
+    newTag: dev-latest
+
+# Dev-specific patches
+patchesStrategicMerge:
+  - patches/replicas-patch.yaml
+  - patches/resources-patch.yaml
+  - patches/ingress-patch.yaml
+
+commonLabels:
+  environment: dev

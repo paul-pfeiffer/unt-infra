@@ -1,0 +1,49 @@
+# Kubernetes Ingress Contract
+# This schema defines external access via AWS ALB
+# Generated from: 001-kubernetes specification
+# FR-004: Ingress MUST route external traffic to API Gateway
+# FR-005: TLS MUST terminate at ingress with valid certificates
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-gateway-ingress
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+  annotations:
+    # AWS ALB Controller annotations
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /health/ready
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "5"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "3"
+    # TLS Configuration (FR-005)
+    alb.ingress.kubernetes.io/certificate-arn: ${ACM_CERTIFICATE_ARN}
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    # Security
+    alb.ingress.kubernetes.io/security-groups: ${ALB_SECURITY_GROUP}
+    alb.ingress.kubernetes.io/wafv2-acl-arn: ${WAF_ACL_ARN}
+    # Tags for cost tracking
+    alb.ingress.kubernetes.io/tags: environment=${ENVIRONMENT},project=unt-platform
+spec:
+  ingressClassName: alb
+  rules:
+    - host: ${API_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  name: http

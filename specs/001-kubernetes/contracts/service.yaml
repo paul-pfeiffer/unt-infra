@@ -1,0 +1,29 @@
+# Kubernetes Service Contract
+# This schema defines the required structure for all internal services
+# Generated from: 001-kubernetes specification
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${SERVICE_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/instance: ${RELEASE_NAME}
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+spec:
+  type: ClusterIP  # Internal access only
+  selector:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/instance: ${RELEASE_NAME}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP

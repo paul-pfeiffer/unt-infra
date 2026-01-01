@@ -1,0 +1,125 @@
+# Kubernetes Deployment Contract
+# This schema defines the required structure for all service deployments
+# Generated from: 001-kubernetes specification
+# Validation: kubectl apply --dry-run=server -f <file>
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${SERVICE_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/instance: ${RELEASE_NAME}
+    app.kubernetes.io/version: ${APP_VERSION}
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+spec:
+  replicas: ${REPLICAS}  # Will be managed by HPA
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ${SERVICE_NAME}
+      app.kubernetes.io/instance: ${RELEASE_NAME}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0  # Zero-downtime deployments (FR-008)
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ${SERVICE_NAME}
+        app.kubernetes.io/instance: ${RELEASE_NAME}
+        app.kubernetes.io/version: ${APP_VERSION}
+        environment: ${ENVIRONMENT}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "${METRICS_PORT}"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: ${SERVICE_NAME}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: ${SERVICE_NAME}
+          image: ${IMAGE_REPOSITORY}:${IMAGE_TAG}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: ${CONTAINER_PORT}
+              protocol: TCP
+            - name: metrics
+              containerPort: ${METRICS_PORT}
+              protocol: TCP
+          # FR-003: Resource requests and limits MUST be defined
+          resources:
+            requests:
+              cpu: ${CPU_REQUEST}
+              memory: ${MEMORY_REQUEST}
+            limits:
+              cpu: ${CPU_LIMIT}
+              memory: ${MEMORY_LIMIT}
+          # FR-010: Health checks MUST be configured
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          env:
+            - name: ENVIRONMENT
+              value: ${ENVIRONMENT}
+            - name: SERVICE_NAME
+              value: ${SERVICE_NAME}
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: ${SERVICE_NAME}-config
+                  key: LOG_LEVEL
+          envFrom:
+            - configMapRef:
+                name: ${SERVICE_NAME}-config
+            - secretRef:
+                name: ${SERVICE_NAME}-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: ${SERVICE_NAME}
+                topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: ${SERVICE_NAME}

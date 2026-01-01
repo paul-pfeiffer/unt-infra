@@ -1,0 +1,20 @@
+# Kubernetes PodDisruptionBudget Contract
+# This schema ensures availability during updates
+# Generated from: 001-kubernetes specification
+# FR-008: PodDisruptionBudget MUST ensure availability during updates
+
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ${SERVICE_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+spec:
+  minAvailable: 50%  # At least half must be available
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ${SERVICE_NAME}

@@ -1,0 +1,35 @@
+# Kubernetes ConfigMap Contract
+# This schema defines non-sensitive configuration
+# Generated from: 001-kubernetes specification
+# FR-002: Each service MUST have ConfigMap resources
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${SERVICE_NAME}-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/name: ${SERVICE_NAME}
+    app.kubernetes.io/part-of: unt-platform
+    app.kubernetes.io/managed-by: kustomize
+    environment: ${ENVIRONMENT}
+data:
+  # Logging configuration
+  LOG_LEVEL: "${LOG_LEVEL}"  # debug, info, warn, error
+  LOG_FORMAT: "json"
+  
+  # Service discovery
+  AUTH_SERVICE_URL: "http://auth-service.${NAMESPACE}.svc.cluster.local"
+  USER_SERVICE_URL: "http://user-service.${NAMESPACE}.svc.cluster.local"
+  NOTIFICATION_SERVICE_URL: "http://notification-service.${NAMESPACE}.svc.cluster.local"
+  
+  # Feature flags (non-sensitive)
+  ENABLE_METRICS: "true"
+  ENABLE_TRACING: "true"
+  
+  # Environment-specific
+  ENVIRONMENT: "${ENVIRONMENT}"
+  
+  # Application settings
+  REQUEST_TIMEOUT_MS: "${REQUEST_TIMEOUT_MS}"
+  MAX_CONNECTIONS: "${MAX_CONNECTIONS}"

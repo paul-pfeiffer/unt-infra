@@ -1,0 +1,8 @@
+# Note: AWS Load Balancer Controller runs in kube-system namespace
+# This file is a placeholder - actual installation via Helm
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-system
+  labels:
+    app.kubernetes.io/part-of: unt-platform

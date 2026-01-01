@@ -1,0 +1,17 @@
+# Worker Service (for metrics only, no HTTP traffic)
+apiVersion: v1
+kind: Service
+metadata:
+  name: worker-service
+  labels:
+    app.kubernetes.io/name: worker-service
+    app.kubernetes.io/part-of: unt-platform
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: worker-service
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: metrics
+      protocol: TCP

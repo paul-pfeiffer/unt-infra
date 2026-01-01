@@ -1,0 +1,14 @@
+# Auth Service ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-service-config
+  labels:
+    app.kubernetes.io/name: auth-service
+    app.kubernetes.io/part-of: unt-platform
+data:
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  ENABLE_METRICS: "true"
+  TOKEN_EXPIRY_HOURS: "24"
+  REFRESH_TOKEN_EXPIRY_DAYS: "30"

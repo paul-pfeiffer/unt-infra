@@ -1,0 +1,45 @@
+# AWS Load Balancer Controller Helm Values
+# Install with: helm install aws-load-balancer-controller eks/aws-load-balancer-controller -f values.yaml
+
+clusterName: ${CLUSTER_NAME}
+region: ${AWS_REGION}
+
+serviceAccount:
+  create: false  # We create it separately for IRSA
+  name: aws-load-balancer-controller
+
+# Resource configuration
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+# High availability
+replicaCount: 2
+
+# Pod disruption budget
+podDisruptionBudget:
+  minAvailable: 1
+
+# Enable WAF and Shield integration
+enableWaf: true
+enableWafv2: true
+enableShield: true
+
+# Logging
+logLevel: info
+
+# Webhook configuration
+webhookTLS:
+  caCert: ""
+  cert: ""
+  key: ""
+
+# Default tags for all created resources
+defaultTags:
+  Environment: ${ENVIRONMENT}
+  Project: unt-platform
+  ManagedBy: aws-load-balancer-controller

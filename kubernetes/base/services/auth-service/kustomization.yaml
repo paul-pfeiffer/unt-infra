@@ -1,0 +1,16 @@
+# Auth Service Kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - configmap.yaml
+  - external-secret.yaml
+  - pdb.yaml
+  - network-policy.yaml
+  - hpa.yaml
+
+commonLabels:
+  app.kubernetes.io/name: auth-service
+  app.kubernetes.io/component: backend

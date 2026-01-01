@@ -1,0 +1,164 @@
+# Docker Compose for local development
+# Simulates the Kubernetes environment locally
+# Usage: docker-compose -f docker/docker-compose.local.yml up
+
+version: '3.8'
+
+services:
+  # API Gateway - Entry point for all requests
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_NAME: api-gateway
+    ports:
+      - "8080:8080"
+      - "9090:9090"  # Metrics
+    environment:
+      - ENVIRONMENT=local
+      - SERVICE_NAME=api-gateway
+      - LOG_LEVEL=debug
+      - AUTH_SERVICE_URL=http://auth-service:8081
+      - USER_SERVICE_URL=http://user-service:8082
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8083
+    depends_on:
+      - auth-service
+      - user-service
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Auth Service - Authentication and authorization
+  auth-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_NAME: auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      - ENVIRONMENT=local
+      - SERVICE_NAME=auth-service
+      - LOG_LEVEL=debug
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/auth
+    depends_on:
+      - postgres
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # User Service - User management
+  user-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_NAME: user-service
+    ports:
+      - "8082:8082"
+    environment:
+      - ENVIRONMENT=local
+      - SERVICE_NAME=user-service
+      - LOG_LEVEL=debug
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/users
+    depends_on:
+      - postgres
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Notification Service - Email and push notifications
+  notification-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_NAME: notification-service
+    ports:
+      - "8083:8083"
+    environment:
+      - ENVIRONMENT=local
+      - SERVICE_NAME=notification-service
+      - LOG_LEVEL=debug
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Worker Service - Background jobs
+  worker-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+      args:
+        SERVICE_NAME: worker-service
+    environment:
+      - ENVIRONMENT=local
+      - SERVICE_NAME=worker-service
+      - LOG_LEVEL=debug
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/workers
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - unt-network
+
+  # PostgreSQL - Database for local development
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_MULTIPLE_DATABASES=auth,users,workers
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis - For worker queues and caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - unt-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  unt-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:

@@ -1,0 +1,50 @@
+# Staging Environment Overlay
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: staging
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Namespace
+      name: default
+    patch: |
+      - op: replace
+        path: /metadata/name
+        value: staging
+      - op: add
+        path: /metadata/labels/environment
+        value: staging
+
+configMapGenerator:
+  - name: environment-config
+    literals:
+      - ENVIRONMENT=staging
+      - LOG_LEVEL=info
+
+images:
+  - name: api-gateway
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/api-gateway
+    newTag: staging-latest
+  - name: auth-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/auth-service
+    newTag: staging-latest
+  - name: user-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/user-service
+    newTag: staging-latest
+  - name: notification-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/notification-service
+    newTag: staging-latest
+  - name: worker-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/worker-service
+    newTag: staging-latest
+
+patchesStrategicMerge:
+  - patches/replicas-patch.yaml
+  - patches/resources-patch.yaml
+
+commonLabels:
+  environment: staging
