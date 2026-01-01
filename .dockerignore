@@ -1,0 +1,58 @@
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+docs/
+specs/
+.specify/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Terraform
+terraform/
+.terraform/
+*.tfstate*
+*.tfvars
+
+# Kubernetes manifests (not needed in app containers)
+kubernetes/
+
+# Secrets and sensitive files
+*.pem
+*.key
+*.crt
+*.env
+*.env.*
+secrets/
+kubeconfig*
+.kube/
+
+# Build artifacts
+dist/
+build/
+node_modules/
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local development
+docker-compose*.yml
+.envrc
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.circleci/

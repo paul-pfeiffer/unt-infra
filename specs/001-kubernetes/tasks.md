@@ -227,7 +227,7 @@ Based on plan.md structure:
 - [x] T098 [P] Create kube-prometheus-stack Helm values in kubernetes/infrastructure/monitoring/kube-prometheus-stack/values.yaml
 - [x] T099 Create monitoring kustomization in kubernetes/infrastructure/monitoring/kustomization.yaml
 - [ ] T100 Deploy kube-prometheus-stack to cluster via Helm
-- [ ] T101 Create ServiceMonitor for each service in kubernetes/base/services/*/servicemonitor.yaml
+- [x] T101 Create ServiceMonitor for each service in kubernetes/base/services/*/servicemonitor.yaml
 - [ ] T102 Verify Prometheus scrapes all service metrics
 
 ### Additional Environments

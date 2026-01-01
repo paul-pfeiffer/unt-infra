@@ -9,6 +9,7 @@ resources:
   - external-secret.yaml
   - pdb.yaml
   - network-policy.yaml
+  - servicemonitor.yaml
 
 commonLabels:
   app.kubernetes.io/name: notification-service

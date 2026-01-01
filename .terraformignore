@@ -1,0 +1,35 @@
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+docs/
+specs/
+.specify/
+
+# IDE
+.idea/
+.vscode/
+
+# Kubernetes manifests
+kubernetes/
+
+# Docker
+docker/
+Dockerfile*
+.dockerignore
+
+# Scripts (not needed for Terraform Cloud)
+scripts/
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.circleci/
+
+# Local files
+*.log
+.DS_Store
+Thumbs.db
+.envrc

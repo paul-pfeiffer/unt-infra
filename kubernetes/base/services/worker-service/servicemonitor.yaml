@@ -1,0 +1,23 @@
+# Worker Service ServiceMonitor
+# Enables Prometheus to scrape metrics from worker-service pods
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: worker-service
+  labels:
+    app.kubernetes.io/name: worker-service
+    app.kubernetes.io/component: backend
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker-service
+  namespaceSelector:
+    matchNames:
+      - dev
+      - staging
+      - production
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s

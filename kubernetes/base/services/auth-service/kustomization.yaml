@@ -10,6 +10,7 @@ resources:
   - pdb.yaml
   - network-policy.yaml
   - hpa.yaml
+  - servicemonitor.yaml
 
 commonLabels:
   app.kubernetes.io/name: auth-service

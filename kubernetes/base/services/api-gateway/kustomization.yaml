@@ -11,6 +11,7 @@ resources:
   - network-policy.yaml
   - ingress.yaml
   - hpa.yaml
+  - servicemonitor.yaml
 
 commonLabels:
   app.kubernetes.io/name: api-gateway

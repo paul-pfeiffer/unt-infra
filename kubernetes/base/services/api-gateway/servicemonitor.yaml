@@ -1,0 +1,23 @@
+# API Gateway ServiceMonitor
+# Enables Prometheus to scrape metrics from api-gateway pods
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api-gateway
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/component: gateway
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api-gateway
+  namespaceSelector:
+    matchNames:
+      - dev
+      - staging
+      - production
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
