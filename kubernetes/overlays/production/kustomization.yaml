@@ -18,6 +18,9 @@ patches:
       - op: add
         path: /metadata/labels/environment
         value: production
+  - target:
+      kind: Deployment
+    path: patches/node_affinity.yaml
 
 configMapGenerator:
   - name: environment-config
@@ -41,6 +44,15 @@ images:
     newTag: v1.0.0
   - name: worker-service
     newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/worker-service
+    newTag: v1.0.0
+  - name: movies-provider
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/movies-provider
+    newTag: v1.0.0
+  - name: recommendations-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/recommendations-service
+    newTag: v1.0.0
+  - name: ai-service
+    newName: 123456789.dkr.ecr.us-east-1.amazonaws.com/unt/ai-service
     newTag: v1.0.0
 
 patchesStrategicMerge:

@@ -15,6 +15,9 @@ resources:
   - services/user-service
   - services/notification-service
   - services/worker-service
+  - services/movies-provider
+  - services/recommendations-service
+  - services/ai-service
 
 # Common labels applied to all resources
 commonLabels:
